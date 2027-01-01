@@ -82,3 +82,14 @@ footer{margin-top:14vh}
 }
 
 .actor .smooth-intro{position:absolute;left:50%;translate:-50%;height:66.66667%;width:auto;max-width:none;mask-image:linear-gradient(black 80%,transparent 100%);pointer-events:none}
+
+/* Desktop effects follow the fixed scene. Narrow layouts retain inline portraits. */
+@media(min-width:941px){
+  main #stack .kitPortrait,main #work .studioColumn{
+    position:fixed;inset:0 auto auto 0;grid-area:auto;margin:0;width:520px;
+    transform-origin:0 0;transform:var(--anchor,translateX(110vw));
+    opacity:var(--strength,0);pointer-events:none;
+  }
+  .kitPortrait img,.studioShot>canvas{visibility:hidden}
+  .studioColumn .studioShot{width:100%;margin:0}
+}

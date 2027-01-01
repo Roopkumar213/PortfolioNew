@@ -40,7 +40,7 @@ function App(){
  <div className="facts glass"><p>My first systems were electronic circuits. Now I trace what happens when a GPS signal drops or a payment arrives twice.</p>
  <div>180+<small>Problems solved</small></div><div>04<small>Featured projects</small></div><div>2027<small>Expected graduation</small></div></div>
  </section></div>
- <section id="stack"><div className="stacktitle"><small>02　 /　 TOOLKIT</small><h2>The stack <em>behind the work.</em></h2></div><Toolkit/></section>
+ <Toolkit/>
  
  <Exhibition/><Lab/>
  <section id="journey"><small>05　 /　 EXPERIENCE & EDUCATION</small><h2>From circuits <em>to software.</em></h2>
@@ -56,4 +56,6 @@ createRoot(document.getElementById('root')!).render(<App/>)
 import './studio.css'
 import './cinema.css'
 import './stage.css'
+import './toolkit.css'
+import './covers.css'
 import {useScenes} from './scenes'

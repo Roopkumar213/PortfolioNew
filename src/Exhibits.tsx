@@ -1,35 +1,5 @@
-import ProjectCover from './ProjectCover'
-import Diagram from './Diagram'
-import React,{useState,useEffect} from 'react'
-import {work,github} from './content'
-import Sculpture from './Sculpture'
-import {motion,useReducedMotion} from 'framer-motion'
-
-export function Exhibition(){
- const drag=React.useRef<[number,number]>([0,0])
- const [i,pick]=useState(0),[step,go]=useState(0),[play,run]=useState(false)
- const item=work[i],still=useReducedMotion()
- useEffect(()=>{if(!play)return;const id=setTimeout(()=>step===4?run(false):go(step+1),2200);return()=>clearTimeout(id)},[play,step])
- function select(n){pick(n);go(0);run(false)}
- function focus(n){go(n);run(false)}
- return <section id="work"><small>03　 /　 SELECTED SYSTEMS</small>
- <div className="heading"><h2>Selected <em>work.</em></h2><div><button aria-label="Previous project" onClick={()=>select((i+3)%4)}>←</button> 0{i+1} / 04 <button aria-label="Next project" onClick={()=>select((i+1)%4)}>→</button></div></div>
- <div className="tabs">{work.map((w,n)=><button key={n} aria-pressed={n===i} onClick={()=>select(n)}>{w.name}</button>)}</div>
- <div className="exhibit glass" onTouchStart={e=>{drag.current=[e.touches[0].clientX,e.touches[0].clientY]}} onTouchEnd={e=>{
-   if((e.target as HTMLElement).closest('input,button,canvas,a,video'))return
-   const touch=e.changedTouches[0],dx=touch.clientX-drag.current[0],dy=touch.clientY-drag.current[1]
-   if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(dy))select((i+(dx<0?1:3))%4)
- }}>
- <ProjectCover key={'cover-'+i} index={i}/>
- <motion.article key={item.name} initial={still?false:{opacity:0,x:60,rotateY:22}} animate={{opacity:1,x:0,rotateY:0}} transition={{duration:.5}}>
- <small>{item.type}</small><h3>{item.name}</h3><strong>{item.stack}</strong><p>{item.problem}</p><p>{item.decision}</p><p className="result">{item.result}</p>
- <a target="_blank" rel="noopener noreferrer" href={github+'/'+item.repo}>View repository ↗</a></motion.article>
- <div className="visual"><div className="model">{i===1||i===2?<Diagram i={i} step={step} focus={focus}/>:<Sculpture stage={step} onStage={focus} still={still}/>}</div>
- <div className="flow">{item.flow.map((name,n)=><button key={n} aria-pressed={step===n} onClick={()=>focus(n)}>{name}</button>)}</div>
- <p aria-live="polite">{item.notes[step]}</p>
- <button className="trace" onClick={()=>{if(step===4)go(0);run(!play)}}>{play?'Ⅱ Pause':'▶ Trace request'}</button>
- </div></div></section>
-}
+import React,{useState} from 'react'
+export {default as Exhibition} from './ProjectCover'
 export function Lab(){
  const [mode,change]=useState(0),[size,set]=useState(120),[factor,tune]=useState(4)
  const [locked,lock]=useState(false)

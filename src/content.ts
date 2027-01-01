@@ -30,5 +30,5 @@ export const career=[
  ['2024 – 2027 · Expected','B.Tech in Computer Science','Kuppam Engineering College','My focus is Java backend development, distributed workflows and AI integration.'],
  ['Jan – Jul 2024','Quality Inspector','Tata Electronics Systems Solutions via Neha Associates','Inspected products and documented defects for root-cause analysis and audits.'],
  ['2021 – 2024','Diploma in Electronics and Communication','Kuppam Engineering College','CGPA 7.5 / 10']]
-export const skills=[['Backend','Java, Spring Boot, Spring Security, REST, WebSocket, STOMP'],['Data','MySQL, MongoDB, Spring Data JPA, Hibernate'],['AI integration','Spring AI, LLM integration, MCP servers, Python, FastAPI'],['Delivery','React, Docker, Linux, GitHub Actions, Postman']]
+export const skills=[['Backend','Java, Spring Boot, Spring Security, REST, WebSocket, STOMP'],['Data','MySQL, MongoDB, Spring Data JPA, Hibernate'],['AI Integration','Spring AI, LLM integration, MCP servers, Python, FastAPI'],['Delivery','React, Docker, Linux, GitHub Actions, Postman']]
 export const lines=["Hi, I’m Roop Kumar.","I started in electronics, curious about how things work.","Now I build Java backends that track buses in real time","and help shopkeepers record sales by voice.","Let me show you how they work."]
