@@ -1,11 +1,12 @@
 import React,{useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {motion,useScroll} from 'framer-motion'
-import {career,skills,github} from './content'
+import {career,github} from './content'
 import {Exhibition,Lab} from './Exhibits'
 import Intro from './Intro'
 import './style.css'
 
+import Toolkit from './Toolkit'
 function App(){
  const [open,menu]=useState(false)
  const {scrollYProgress}=useScroll()
@@ -39,10 +40,7 @@ function App(){
  <div className="facts glass"><p>My first systems were electronic circuits. Now I trace what happens when a GPS signal drops or a payment arrives twice.</p>
  <div>180+<small>Problems solved</small></div><div>04<small>Featured projects</small></div><div>2027<small>Expected graduation</small></div></div>
  </section></div>
- <section id="stack"><div className="stacktitle"><small>02　 /　 TOOLKIT</small><h2>The stack <em>behind the work.</em></h2></div><div className="glass toolkit">
- {skills.map(([s,d])=><div className="row skills" key={s}><h4>{s}</h4><p>{d}</p></div>)}
- <div className="row skills"><h4>Certifications</h4><p>Java (Basic) · HackerRank<br/>Cyber Security · Cisco<br/>AI: Search Methods for Problem Solving · NPTEL</p></div>
- <p>180+ algorithm problems solved across LeetCode and GeeksforGeeks. First place with my team at the Data Storm national technical quiz.</p></div></section>
+ <section id="stack"><div className="stacktitle"><small>02　 /　 TOOLKIT</small><h2>The stack <em>behind the work.</em></h2></div><Toolkit/></section>
  
  <Exhibition/><Lab/>
  <section id="journey"><small>05　 /　 EXPERIENCE & EDUCATION</small><h2>From circuits <em>to software.</em></h2>
