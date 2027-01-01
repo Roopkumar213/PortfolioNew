@@ -176,6 +176,17 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
      eyeX=T.MathUtils.clamp(eyeX,safeLeft+scale*(p.x-left)/p.unit,safeRight-scale*(right-p.x)/p.unit)
    }
    const x=eyeX-innerWidth+w/2,y=h/2-eyeY
+   const palm=document.getElementById('palm')
+   if(palm){
+     const light=active===2&&mesh&&!renderer.getContext().isContextLost()?limit(1-Math.abs(phase-2)*2):0
+     palm.style.opacity=String(light)
+     palm.classList.toggle('lit',light>0)
+     if(light){
+       const px=eyeX-scale*1.51,py=eyeY+scale*1.21
+       if(small)palm.style.opacity=String(light*limit((sections[2].getBoundingClientRect().top+h*.34-py)/40))
+       palm.style.transform='translate('+(px-75)+'px,'+(py-150)+'px) scale('+Math.min(1.35,scale*.84/150)+')'
+     }
+   }
    const radius=Math.min(w*.391,h*(small?.27:.345))*(1+travel*.09)
    orbit.position.set(x,y-radius*.38,-210)
    glints.position.copy(orbit.position)
