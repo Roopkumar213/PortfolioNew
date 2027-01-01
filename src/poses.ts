@@ -98,9 +98,11 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
  const sections=Array.from(document.querySelectorAll<HTMLElement>('main section'))
  // Match the inline portrait coordinates to the shared camera's eye anchor.
  const overlays=[
+   {node:document.querySelector<HTMLElement>(".labPalm"),index:4,width:1024,offset:0},
    {node:document.querySelector<HTMLElement>('.kitPortrait'),index:2,width:1024,offset:0},
    {node:document.querySelector<HTMLElement>('.studioColumn'),index:3,width:1086,offset:586}
  ]
+ let journeyShift=0
  const stacked=matchMedia('(max-width:940px)')
  const models=new Map<string,ReturnType<typeof surface>>()
  const glints=new T.Group()
@@ -138,6 +140,8 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
  function track(){
    scroll=window.scrollY
    const line=innerHeight*(small?.47:.54)
+   const journey=sections[5].getBoundingClientRect()
+   journeyShift=still||stacked.matches?0:32*(.5-limit((innerHeight-journey.top)/(innerHeight+journey.height)))
    desired=0
    for(let i=1;i<sections.length;i++){
      const t=limit((line-sections[i].getBoundingClientRect().top)/(.58*innerHeight)+.5)
@@ -179,7 +183,9 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    const start=Math.min(h*1.46,innerWidth*(small?1.34:1.18))
    const homeX=innerWidth*(small?.702:.787)-start*22/1536
    let eyeX=homeX*intro+(1-intro)*(innerWidth*(small?.754:interpolate("side"))+drift*innerWidth*.021)
-   const eyeY=(h*(small?.153:.136)+start*155/1536)*intro+(1-intro)*(h*(small?.176:.32)+h*drift*.032+(small?0:h*.077*Math.max(0,1-Math.abs(phase-3))))
+   const journeyWeight=limit(1-Math.abs(phase-5)*1.6)
+   stage.style.setProperty('--journey',String(journeyWeight))
+   const eyeY=journeyShift*journeyWeight+(h*(small?.153:.136)+start*155/1536)*intro+(1-intro)*(h*(small?.176:.32)+h*drift*.032+(small?0:h*.077*Math.max(0,1-Math.abs(phase-3))))
    let scale=start*254/1536*intro+(1-intro)*Math.min(h*(small?.153:.28),innerWidth*(small?.29:.174))*interpolate("zoom")*(1+drift*.085)
    // Fit the extended hand, laptop and shoulders, even during pointer drift.
    if(active!==0){
@@ -200,7 +206,7 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    const show=mesh&&!renderer.getContext().isContextLost()?limit(phase*6):0
    // On phones the portrait scrolls with its section. Fade out only the
    // shared foreground, leaving the continuous lighting and backdrop intact.
-   const inline=stacked.matches ? limit(Math.min(phase-1,4-phase)*2) : 0
+   const inline=stacked.matches ? limit(Math.min(phase-1,6-phase)*2) : 0
    canvas.style.opacity=String(1-inline)
    for(const {node,index,width,offset} of overlays){
      if(!node||stacked.matches)continue

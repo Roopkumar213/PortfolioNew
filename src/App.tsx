@@ -1,7 +1,8 @@
 import React,{useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {motion,useScroll} from 'framer-motion'
-import {career,github} from './content'
+import Journey from './Journey'
+import {github} from './content'
 import {Exhibition,Lab} from './Exhibits'
 import Intro from './Intro'
 import './style.css'
@@ -43,10 +44,7 @@ function App(){
  <Toolkit/>
  
  <Exhibition/><Lab/>
- <section id="journey"><small>05　 /　 EXPERIENCE & EDUCATION</small><h2>From circuits <em>to software.</em></h2>
- <p>I’m a final-year computer science student at Kuppam Engineering College. My electronics background taught me to trace a problem through a system, one connection at a time.</p>
- {career.map(([date,job,place,notes])=><div className="row" key={date}><time>{date}</time><div><h4>{job}</h4>{place}</div><p>{notes}</p></div>)}
- <button className="trace" onClick={()=>window.print()}>Print experience ↗</button></section>
+ <Journey/>
  <section id="contact"><small>06　 /　 CONTACT</small><h2>Let’s build<br/><em>what’s next.</em></h2>
  <a href="mailto:roopkumar21003@gmail.com">roopkumar21003@gmail.com ↗</a>
  <footer><a href={github}>GitHub ↗</a><a href="https://www.linkedin.com/in/a-roop-kumar-01287b457/">LinkedIn ↗</a><a href="#home">Back to top ↑</a></footer></section>
@@ -58,4 +56,6 @@ import './cinema.css'
 import './stage.css'
 import './toolkit.css'
 import './covers.css'
+import './lab.css'
+import './journey.css'
 import {useScenes} from './scenes'

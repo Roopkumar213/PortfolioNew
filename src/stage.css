@@ -85,11 +85,11 @@ footer{margin-top:14vh}
 
 /* Desktop effects follow the fixed scene. Narrow layouts retain inline portraits. */
 @media(min-width:941px){
-  main #stack .kitPortrait,main #work .studioColumn{
+  main #lab .labPalm,main #stack .kitPortrait,main #work .studioColumn{
     position:fixed;inset:0 auto auto 0;grid-area:auto;margin:0;width:520px;
     transform-origin:0 0;transform:var(--anchor,translateX(110vw));
     opacity:var(--strength,0);pointer-events:none;
   }
-  .kitPortrait img,.studioShot>canvas{visibility:hidden}
+  .labPalm img,.kitPortrait img,.studioShot>canvas{visibility:hidden}
   .studioColumn .studioShot{width:100%;margin:0}
 }

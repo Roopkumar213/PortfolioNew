@@ -11,7 +11,7 @@ export function useScenes(){
        viewer.unobserve(el)
      }
    },{rootMargin:'0px 0px -5% 0px'})
-   document.querySelectorAll('section:not(#stack):not(#work) h2,.glass,.row,.figure,.tabs,footer,#contact>a').forEach(el=>viewer.observe(el))
+   document.querySelectorAll('section:not(#stack):not(#work):not(#lab) h2,.glass,.row,.figure,.tabs,footer,#contact>a').forEach(el=>viewer.observe(el))
    const cards=document.querySelectorAll<HTMLElement>('.glass')
    const move=(e:PointerEvent)=>{
      const root=document.documentElement
