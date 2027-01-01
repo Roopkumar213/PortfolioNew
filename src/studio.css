@@ -1,0 +1,59 @@
+header{height:90px;background:linear-gradient(#08161a99,transparent);padding:0 6%;transition:background .35s}
+header.solid,body:has(nav.open) header{background:#09191ded;backdrop-filter:blur(16px)}
+.logo{font:700 36px Georgia;letter-spacing:-4px}
+nav{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(20px,3vw,56px)}
+nav a{position:relative;padding:10px 0}
+nav a[aria-current]{color:var(--accent)}
+nav a[aria-current]:after{content:"";position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:currentColor;left:48%}
+.talk,.actions a,.actions button,.scroll,.social,.controls{display:flex;align-items:center;gap:12px}
+.talk{padding:11px 21px;border:1px solid #fff9;border-radius:30px}
+.talk span,.actions span,.scroll span{font:19px Arial}
+.back{position:absolute;inset:0;background:linear-gradient(0deg,#041014df,transparent 25%),linear-gradient(90deg,#041519aa,#08191da6 40%,transparent 68%),url('/studio.png') 70% 22%/cover}
+#home{padding-inline:6%}
+.title small{display:flex;align-items:center;color:var(--accent);letter-spacing:.22em;font:600 12px Arial;letter-spacing:.23em}
+.title small:before,.location:before{content:"";width:42px;height:1px;background:var(--accent);margin-right:16px}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.052em;font-weight:400}
+h1{font-size:8.7vw;line-height:1;margin:20px 0 24px;color:#fff9ec}
+h1 em{font-weight:normal}
+.title p{color:#e1e6e4;max-width:23em;line-height:1.58;margin:0}
+.actions{gap:30px;margin-top:38px}
+.actions a{border-radius:40px;color:#122126;background:var(--accent);padding:16px 25px;gap:24px;font-weight:600;transition:.3s}
+.actions a:hover{background:#fff6e7;color:#102023;transform:translateY(-3px)}
+.actions i{display:grid;place-items:center;width:48px;height:48px;border-radius:100%;border:1px solid #fff9;font:14px Arial;padding-left:3px;transition:.3s}
+.actions button:hover i{background:#ffc17e;color:#102023}
+.actions time{font-size:11px;letter-spacing:.04em}
+.base{left:6%;right:6%;bottom:4.6%;color:#e6e4db;border:0;font:10px Arial;letter-spacing:.19em}
+.social{gap:23px;color:#fff9ec}
+.social svg{display:block;width:21px;height:21px}
+.linkedin{font:bold 16px Arial;letter-spacing:-1px;color:#102023;background:#fff9ec;border-radius:2px;text-transform:none;text-align:center;width:19px;height:19px}
+.linkedin:hover{background:var(--accent);color:#102023}
+.scroll{position:absolute;left:50%;transform:translateX(-50%)}
+.scroll span{color:var(--accent)}
+.location{display:flex;align-items:center}
+.location:before{width:6px;height:6px;border-radius:50%;margin-right:10px}
+.profile img{object-position:83% center;border-radius:5px}
+#contact{padding-left:51%;background:linear-gradient(90deg,transparent 20%,#30130675 58%,#2d1009a8),url('/contact.png') 25% 8%/cover}
+#contact small,#contact h2 span{color:white}
+dialog[open]{display:grid;place-items:center;background:radial-gradient(ellipse 28% 5% at 50% 87%,#030709ad,transparent),radial-gradient(ellipse at 55% 44%,#ce8854,#5b5140 27%,#1c3539 57%,#07171c 90%)}
+dialog canvas{height:80dvh;max-width:100%;object-fit:contain;transform:translateY(-2dvh)}
+.controls{position:absolute;bottom:3%;width:min(88%,580px);background:#091719ad;padding:14px 22px;border-radius:44px;font-size:14px}
+.controls button{min-width:55px}
+.controls input{margin:0;min-width:0;cursor:pointer}
+@media(min-width:851px) and (max-aspect-ratio:1.48){
+.back{background-position:76% top;background-image:linear-gradient(0deg,#041014df,transparent 28%),linear-gradient(90deg,#07191eee,#07191e66 50%,transparent 78%),url('/studio.png')}
+}
+@media(max-width:850px){
+header{height:66px}.logo{font-size:30px}.talk{padding:6px 14px}
+nav.open{left:auto;top:66px;transform:none;width:100%;gap:8px;text-align:center}
+#home{min-height:max(735px,100svh);padding-bottom:112px}
+.back{background:linear-gradient(0deg,#0b1b20 40%,transparent 68%,#08171a55),url('/studio.png') 88% top/auto 62% no-repeat,#0b1b20}
+h1{font-size:min(14.4vw,95px);margin:14px 0 17px}
+.title small{font-size:10px}.title p{font-size:16px}
+.actions{margin-top:24px;gap:22px}.actions a{padding:13px 18px;gap:12px}.actions i{width:42px;height:42px}
+.actions button{gap:9px}.scroll{display:none}.base{font-size:9px}
+#contact{padding:360px 6% 56px;background:linear-gradient(0deg,#29150d 39%,transparent 74%),url('/contact.png') 11% top/auto 460px no-repeat,#29150d}
+footer{margin-top:54px}
+}
+@media(max-width:380px){.actions time{display:none}.actions{gap:15px}.title p{font-size:15px}}
+@media print{header{display:none}}
+
