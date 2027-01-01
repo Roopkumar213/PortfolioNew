@@ -2,6 +2,8 @@
 @import "tailwindcss/utilities.css" source(none);
 @source "./Toolkit.tsx";
 @source "./ProjectCover.tsx";
+@source "./Exhibits.tsx";
+@source "./Journey.tsx";
 
 main #stack{
   display:grid;grid-template-columns:60% 40%;grid-template-rows:auto auto;

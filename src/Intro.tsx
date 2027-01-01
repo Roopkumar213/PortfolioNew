@@ -85,6 +85,7 @@ export default function Intro(){
  const visible=ready&&!failed&&!done
  return <>
  <div className="stage">
+ <div id="journeyLayer" aria-hidden="true"/>
  <canvas className="poses" aria-hidden="true" ref={layer}/>
  <div className="actor">
  <video key={String(native)} className="smooth-intro" hidden={!native} style={{opacity:native&&visible?1:0}} playsInline muted={mute} ref={video} src={native?((window as any).localSmooth||'./intro-smooth.webm?v=2'):((window as any).localIntro||'./intro.mp4')} onError={()=>{setReady(false);if(native)useNative(false);else fail(true)}} onSeeking={()=>{if(!native)setReady(false)}} onPlay={()=>{setPlaying(true);end(false)}} onPause={()=>setPlaying(false)} onEnded={()=>end(true)} />
