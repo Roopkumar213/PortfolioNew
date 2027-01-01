@@ -18,7 +18,7 @@ const poses=[
 
 const bounds=[[265,761],[768,1530],[85,850],[690,1668],[85,850],[250,776],[103,820]]
 
-function surface(p:typeof poses[number],img:HTMLImageElement){
+function portraitSheet(p:typeof poses[number],img:HTMLImageElement){
  const w=img.naturalWidth,h=img.naturalHeight
  const sheet=document.createElement('canvas')
  sheet.width=w;sheet.height=h
@@ -42,6 +42,14 @@ function surface(p:typeof poses[number],img:HTMLImageElement){
    fade.addColorStop(lower+(1-lower)*i/16,'rgba(255,255,255,'+(1-blend)+')')
  }
  ctx.filter='none';ctx.globalCompositeOperation='destination-in';ctx.fillStyle=fade;ctx.fillRect(0,0,w,h)
+ return sheet
+}
+
+export const studioPortrait=(img:HTMLImageElement)=>portraitSheet(poses[3],img)
+
+function surface(p:typeof poses[number],img:HTMLImageElement){
+ const sheet=portraitSheet(p,img)
+ const {width:w,height:h}=sheet
  const map=new T.CanvasTexture(sheet)
  map.colorSpace=T.SRGBColorSpace
  map.anisotropy=4
@@ -88,6 +96,12 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,5000)
  camera.position.z=2100
  const sections=Array.from(document.querySelectorAll<HTMLElement>('main section'))
+ // Match the inline portrait coordinates to the shared camera's eye anchor.
+ const overlays=[
+   {node:document.querySelector<HTMLElement>('.kitPortrait'),index:2,width:1024,offset:0},
+   {node:document.querySelector<HTMLElement>('.studioColumn'),index:3,width:1086,offset:586}
+ ]
+ const stacked=matchMedia('(max-width:940px)')
  const models=new Map<string,ReturnType<typeof surface>>()
  const glints=new T.Group()
  const orbit=new T.Group()
@@ -170,23 +184,12 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    // Fit the extended hand, laptop and shoulders, even during pointer drift.
    if(active!==0){
      const [left,right]=bounds[active]
-     const safeLeft=innerWidth*(small?.25:active===3||active===4?.658:.609)
+     const safeLeft=innerWidth*(small?.25:active===2||active===3||active===4?.658:.609)
      const safeRight=innerWidth*.976
      scale=Math.min(scale,(safeRight-safeLeft)*p.unit/(right-left))
      eyeX=T.MathUtils.clamp(eyeX,safeLeft+scale*(p.x-left)/p.unit,safeRight-scale*(right-p.x)/p.unit)
    }
    const x=eyeX-innerWidth+w/2,y=h/2-eyeY
-   const palm=document.getElementById('palm')
-   if(palm){
-     const light=active===2&&mesh&&!renderer.getContext().isContextLost()?limit(1-Math.abs(phase-2)*2):0
-     palm.style.opacity=String(light)
-     palm.classList.toggle('lit',light>0)
-     if(light){
-       const px=eyeX-scale*1.51,py=eyeY+scale*1.21
-       if(small)palm.style.opacity=String(light*limit((sections[2].getBoundingClientRect().top+h*.34-py)/40))
-       palm.style.transform='translate('+(px-75)+'px,'+(py-150)+'px) scale('+Math.min(1.35,scale*.84/150)+')'
-     }
-   }
    const radius=Math.min(w*.391,h*(small?.27:.345))*(1+travel*.09)
    orbit.position.set(x,y-radius*.38,-210)
    glints.position.copy(orbit.position)
@@ -195,6 +198,22 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    orbit.rotation.set(.14+phase*.18,.25+phase*.17+mouse*.22,.38+phase*.54+cursor*.21)
    glints.rotation.set(mouse*.13,cursor*.37,phase*.32)
    const show=mesh&&!renderer.getContext().isContextLost()?limit(phase*6):0
+   // On phones the portrait scrolls with its section. Fade out only the
+   // shared foreground, leaving the continuous lighting and backdrop intact.
+   const inline=stacked.matches ? limit(Math.min(phase-1,4-phase)*2) : 0
+   canvas.style.opacity=String(1-inline)
+   for(const {node,index,width,offset} of overlays){
+     if(!node||stacked.matches)continue
+     const strength=active===index ? show*limit(1-Math.abs(phase-index)*2)*(1-cut) : 0
+     node.style.setProperty('--strength',String(strength))
+     if(!strength){
+       node.style.removeProperty('--anchor')
+       continue
+     }
+     const pixel=scale/p.unit
+     const left=eyeX-(p.x-offset)*pixel,top=eyeY-p.y*pixel
+     node.style.setProperty('--anchor','translate3d('+left+'px,'+top+'px,0) scale('+pixel*width/520+')')
+   }
    stage.style.setProperty('--intro',String(1-show))
    stage.style.setProperty('--travel',String(limit(phase*1.55)))
    stage.style.setProperty('--glow-x',eyeX+'px')

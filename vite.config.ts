@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import {createHash} from 'node:crypto'
 import {existsSync, readFileSync, writeFileSync} from 'node:fs'
 import {defineConfig} from 'vite'
@@ -11,4 +12,4 @@ if (!existsSync(intro)) {
   writeFileSync(intro, bytes)
 }
 
-export default defineConfig({assetsInclude:['**/*.glb'],base:'./',build:{rollupOptions:{output:{inlineDynamicImports:true,format:'iife'}},assetsInlineLimit:0,chunkSizeWarningLimit:950,outDir:'release'}})
+export default defineConfig({plugins:[tailwindcss()],assetsInclude:['**/*.glb'],base:'./',build:{rollupOptions:{output:{inlineDynamicImports:true,format:'iife'}},assetsInlineLimit:0,chunkSizeWarningLimit:950,outDir:'release'}})
