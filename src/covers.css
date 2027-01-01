@@ -1,0 +1,16 @@
+.cover{grid-column:1/-1;overflow:hidden;border-radius:16px;background:#10111e;border:1px solid #ffffff26;box-shadow:0 15px 45px #0004}
+.cover .address{display:flex;align-items:center;gap:16px;padding:10px 16px;font:12px monospace;color:#dfdfea}
+.cover .address span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover .address span:before{content:'';display:inline-block;background:var(--tint);width:7px;height:7px;border-radius:50%;margin-right:10px;box-shadow:0 0 10px var(--tint)}
+#work .cover .address a,.cover .address button{display:inline-block;font:600 13px Arial;color:#10101a;background:var(--tint);border:0;padding:9px 15px;border-radius:24px;white-space:nowrap;margin:0}
+.cover .address button{background:transparent;color:white;padding:4px}
+#work .cover .screen,.cover video{display:block;width:100%;overflow:hidden;margin:0;padding:0}
+.cover img{display:block;width:100%;height:auto;transition:filter .35s}
+.cover video{aspect-ratio:16/9;object-fit:contain}
+.cover.armek img{aspect-ratio:2/1}
+/* Exclude only the browser chrome on the NanoURL capture. */
+.cover.nano img{width:101.91%;max-width:none;margin-top:-.85%}
+@media(hover:hover){.cover .screen:hover img{filter:brightness(1.06)}}
+@media(max-width:760px){.cover .address{padding:8px;gap:6px;font-size:10px}#work .cover .address a,.cover .address button{font-size:11px;padding:7px 9px}.cover{border-radius:10px}}
+.actor canvas,.actor img{transition:none}
+
