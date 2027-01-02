@@ -1,0 +1,58 @@
+header{font-size:16px;z-index:20}
+:focus-visible{outline:3px solid #ffadb9;outline-offset:5px}
+main section small,.base{font-size:14px}
+main #home{height:auto;min-height:max(720px,100svh);align-items:center;padding:100px 6% 135px}
+.pitch{width:61%;position:relative}
+.available{font:500 clamp(14px,1.05vw,18px)/1.55 Arial;color:#e4dbe6}
+.available i{display:inline-block;width:9px;height:9px;background:#73ecca;box-shadow:0 0 16px #54edac99;border-radius:50%;margin-right:11px}
+#home .pitch h1{font:500 clamp(62px,7.45vw,154px)/.98 Arial;letter-spacing:-.075em;margin:30px 0 22px;color:#fffaf2}
+.pitch h1 em{font-family:Georgia,serif;color:#ff5c70}
+#home .pitch p{font-size:clamp(18px,1.45vw,26px);max-width:43ch;line-height:1.5;margin:0 0 30px;color:#d3cfdf}
+.calls{display:flex;flex-wrap:wrap;gap:12px}
+.calls a{padding:16px 21px;border-radius:40px;border:1px solid #ffffff44;font-size:16px;transition:transform .2s}
+.calls a:first-child{background:#fffaf2;color:#130f1c}
+.calls a:hover{transform:translateY(-3px);box-shadow:0 0 24px #fa36502b}
+main .player{position:absolute;top:max(590px,calc(100svh - 132px));left:6%;z-index:3;display:flex;gap:8px}
+main .player button{font-size:15px;height:44px}
+#work .sourceLink{position:static;display:inline-block;margin:15px 0;font-size:16px}
+.study{margin-top:20px;border:1px solid #ffffff30;border-radius:18px;background:#141421;padding:18px 22px}
+.study summary{cursor:pointer;font-size:18px;color:var(--signal)}
+.study video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px}
+.study[open]>div{animation:expandStudy .35s ease-out}
+@keyframes expandStudy{from{opacity:0;transform:translateY(-10px)}}
+.study p{font-size:17px;line-height:1.6;margin:10px 0 16px}
+.study h3{margin:24px 0 10px;font-size:19px}
+#stack .technologies span,#stack .kitFlow button,#stack summary,#work .specCard span,#work .browserBar button,#journey .careerDate,#journey .employer{font-size:15px}
+#about p{font-size:clamp(18px,1.45vw,24px);line-height:1.62;max-width:54ch;margin:0 0 20px}
+#contact footer{gap:18px;flex-wrap:wrap;font-size:17px}
+#contact footer a{margin:0}
+@media(max-width:1100px){.calls a{padding:14px;font-size:15px}header nav{gap:16px}}
+@media(max-width:940px){
+ main #home{padding:clamp(335px,46svh,490px) 5% 100px;align-items:start;min-height:100svh}
+ .pitch{width:100%}
+ #home .pitch h1{font-size:clamp(48px,12.4vw,76px);margin:14px 0}
+ #home .pitch p{font-size:17px;margin-bottom:16px}
+ .calls{gap:8px}.calls a{padding:13px 12px;font-size:14px}
+ #home .base{display:none}
+ main .player{top:120px;left:5%;flex-direction:column;align-items:start}
+ .stage .actor{top:max(68px,8svh);left:65%;height:min(clamp(540px,75svh,760px),162vw)}
+ main #about{padding-top:42svh}
+ #stack .kitFlow button,#work .browserBar button,#work .specCard span{font-size:13px}
+ #work .specCard{max-width:100%;margin-top:10px}
+ #contact footer{font-size:16px}
+ #work .projectNav{overflow:auto;gap:18px}
+ #work .projectNav button{flex-shrink:0;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:940px){
+ .stage .actor img:first-of-type{mask-image:linear-gradient(black 29%,#000a 39%,transparent 51%)}
+ .stage .actor :is(video.smooth-intro,canvas){mask-image:linear-gradient(black 43.5%,#000a 58.5%,transparent 76.5%)}
+ main #home{padding-top:clamp(345px,47svh,490px)}
+ .calls a:last-child{flex-basis:auto}
+}
+@media(min-width:941px) and (max-height:760px){
+ main #home{min-height:775px}
+ main .player{top:643px}
+ #home .pitch h1{font-size:min(7.45vw,100px)}
+}

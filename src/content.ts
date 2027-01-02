@@ -3,7 +3,7 @@ export const work=[
  {name:'DukaanSaathi',repo:'DukaanSaathi',type:'Voice commerce',stack:'Java 21 / Spring Boot / MySQL / React',
  problem:'A shopkeeper needs to record a sale without stopping to fill in a form.',
  decision:'I kept pricing and stock changes on the server. An extra confirmation step protects the ledger when a voice command is misunderstood.',
- result:'In development · 25+ secured endpoints and 30+ tests.',
+ result:'25+ secured endpoints and 30+ tests.',
  flow:['Merchant','WebSocket','AI intent','Stock check','Checkout'],
  notes:['“Sell two packets of rice.”','The session carries the request to the backend.','The model identifies the product and quantity.','The server checks stock and calculates the price.','After confirmation, a transaction updates the sale. Duplicate payment events are ignored.']},
  {name:'KEC BusConnect',repo:'Kec-Bus-Connect-Backend',type:'Live transport',stack:'Java 21 / WebSocket / STOMP / MongoDB',
@@ -26,9 +26,8 @@ export const work=[
  notes:['A visitor opens a short link.','Resolve a custom alias or a Base62 code.','Find the stored destination.','Return the destination to the browser.','A separate executor records the visit asynchronously.']}
 ]
 export const career=[
- ['Nov 2026 – Present','Full Stack Developer Intern','Arvin Software LLP','Building features and resolving defects for a bus booking platform.'],
- ['2024 – 2027 · Expected','B.Tech in Computer Science','Kuppam Engineering College','My focus is Java backend development, distributed workflows and AI integration.'],
- ['Jan – Jul 2024','Quality Inspector','Tata Electronics Systems Solutions via Neha Associates','Inspected products and documented defects for root-cause analysis and audits.'],
- ['2021 – 2024','Diploma in Electronics and Communication','Kuppam Engineering College','CGPA 7.5 / 10']]
+ ['Nov 2026 – Present','Full Stack Developer Intern','Arvin Software LLP','I build frontend and backend features, debug defects and collaborate with the team through Git and GitHub.'],
+ ['2024 – 2027 · Expected','B.Tech in Computer Science and Engineering','Kuppam Engineering College','My focus is Java backend development, distributed workflows and AI integration.'],
+ ['Jan – Jul 2024','Quality Inspector','Tata Electronics Systems Solutions via Neha Associates','I checked products against quality standards, documented defects and helped trace their causes for audits.'],
+ ['2021 – 2024','Diploma in Electronics and Communication','Kuppam Engineering College','Electronics and communication engineering · CGPA 7.5/10']]
 export const skills=[['Backend','Java, Spring Boot, Spring Security, REST, WebSocket, STOMP'],['Data','MySQL, MongoDB, Spring Data JPA, Hibernate'],['AI Integration','Spring AI, LLM integration, MCP servers, Python, FastAPI'],['Delivery','React, Docker, Linux, GitHub Actions, Postman']]
-export const lines=["Hi, I’m Roop Kumar.","I started in electronics, curious about how things work.","Now I build Java backends that track buses in real time","and help shopkeepers record sales by voice.","Let me show you how they work."]

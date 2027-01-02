@@ -1,0 +1,39 @@
+main section#contact{padding:100px 42% 55px 6%;position:relative;overflow:clip;justify-content:center}
+#contact small{font:600 13px monospace;letter-spacing:.14em}
+#contact small:before{content:"";display:inline-block;width:40px;height:1px;background:#ff5067;vertical-align:middle;margin-right:16px}
+#contact #closing-title{font:500 min(8.6vw,15vh)/.94 Arial;letter-spacing:-.085em;margin:28px 0 40px;color:#fff9ef}
+#closing-title span{display:block;overflow:clip;padding:.09em 0 .2em;margin:-.09em 0 -.2em}
+#closing-title b,#closing-title em{display:block;float:none;font-weight:inherit}
+#closing-title em{color:#ff6479;font-family:Georgia;letter-spacing:-.075em}
+#contact .mail-row{display:flex;position:relative;align-items:center;gap:18px;align-self:flex-start}
+.mail-row a{font:500 clamp(18px,1.86vw,36px)/1.6 Arial;letter-spacing:-.04em;border-bottom:1px solid #ff939999}
+.mail-row a:after{content:' ↗';color:#ff8997}
+.mail-row button{cursor:pointer;display:grid;place-items:center;border-radius:50%;background:#ffffff09;border:1px solid #ffffff4d;color:#fff;width:46px;height:46px;padding:0;transition:background .3s}
+.mail-row button:hover{background:#ae2442}
+.mail-row [role=status]{position:absolute;top:110%;font:15px/1.4 Arial;color:#ffb5bc}
+main #contact footer{margin:clamp(60px,10svh,135px) 0 0;padding:16px 0 0;gap:clamp(15px,2.4vw,48px);flex-wrap:wrap}
+#contact footer a{display:inline-flex;align-items:center;min-height:44px;gap:6px;transition:translate .24s ease-out,color .24s}
+#contact footer a:last-child{margin-left:auto}
+#contact footer span,#contact footer a:hover{color:#ff8597}
+#contact .embers{position:absolute;pointer-events:none;inset:4% 0 0 46%;background:radial-gradient(ellipse at 64% 76%,#fc404a18,transparent 56%);mask-image:linear-gradient(transparent,#000 24% 80%,transparent)}
+.embers i{position:absolute;width:2px;height:2px;border-radius:50%;background:#ffd1a5;box-shadow:0 0 7px 2px #ff504b88;opacity:.55}
+@media(prefers-reduced-motion:no-preference){
+ .embers i{animation:embers-up linear infinite}
+ @supports(animation-timeline:view()){
+  #closing-title :is(b,em){animation:curtain linear both;animation-timeline:--scene;animation-range:entry 12% entry 64%}
+  #closing-title em{animation-range:entry 23% entry 76%}
+  #contact .mail-row,#contact footer{animation:invitation linear both;animation-timeline:--scene;animation-range:entry 42% entry 82%}
+ }
+}
+@keyframes curtain{from{transform:translateY(125%) rotate(4deg)}to{transform:none}}
+@keyframes invitation{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes embers-up{0%,100%{opacity:0}45%{opacity:.8}to{transform:translate(34px,-120px)}}
+@media(max-width:940px){
+ main section#contact{padding:39svh 6% 6svh;justify-content:flex-start}
+ #contact #closing-title{font-size:min(16vw,106px);margin:24px 0 32px}
+ #contact .mail-row{gap:10px}
+ .mail-row a{font-size:min(5.1vw,28px)}
+ main #contact footer{gap:12px;font-size:clamp(13px,3.8vw,17px);margin-top:8svh}
+ #contact footer a{gap:3px}
+ #contact .embers{inset:0 0 50% 0}
+}

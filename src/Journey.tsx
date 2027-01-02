@@ -1,109 +1,44 @@
-import React,{useEffect,useRef,useState} from 'react'
-import {createPortal} from 'react-dom'
-import {AnimatePresence,motion,useInView,useReducedMotion,useScroll,useSpring,useTransform} from 'framer-motion'
+import React,{useState} from 'react'
 import {career} from './content'
-import JourneyArtifact3D from './JourneyArtifact3D'
-
-const details=[
-  ['Build features for a bus booking platform.','Investigate reported defects and implement fixes.'],
-  ['Build Java backends with Spring Boot and use WebSocket channels for live bus updates.','Connect AI intent recognition to server-side stock checks for voice-assisted checkout.'],
-  ['Inspect products and record defects for root-cause analysis.','Provide inspection records for audits.'],
-  ['Completed the electronics and communication diploma with a CGPA of 7.5 / 10.']
-]
-
-function Milestone({index}:{index:number}){
-  const [date,job,place]=career[index]
-  const [pinned,pin]=useState(false)
-  const [preview,peek]=useState(false)
-  const still=useReducedMotion()
-  const open=preview||pinned
-  const id='experience-'+index
-  return <li className="milestone bg-zinc-950/60 backdrop-blur-md border border-white/10 hover:border-rose-500/40 transition"
-    data-hardware={index>=2} data-open={open}
-    onPointerEnter={e=>{if(e.pointerType==='mouse')peek(true)}}
-    onPointerLeave={()=>peek(false)}
-    onKeyDown={e=>{if(e.key==='Escape'){pin(false);peek(false)}}}>
-    <button aria-expanded={open} aria-controls={id} onClick={()=>{pin(!pinned);peek(false)}}>
-      <span className="careerDate">{date}</span>
-      <strong>{job}</strong>
-      <span className="employer">{place}</span>
-      <span className="expandMark" aria-hidden="true">{open?'−':'+'}</span>
-    </button>
-    <AnimatePresence initial={false}>
-      {open&&<motion.div key="details" className="careerDetails" id={id}
-        initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
-        exit={{height:0,opacity:0}} transition={{duration:still?0:.24}}>
-        <ul>{details[index].map(line=><li key={line}>{line}</li>)}</ul>
-      </motion.div>}
-    </AnimatePresence>
-    <p className="printNotes">{career[index][3]}</p>
-  </li>
-}
 
 export default function Journey(){
-  const section=useRef<HTMLElement>(null)
-  const timeline=useRef<HTMLOListElement>(null)
-  const cursor=useRef({x:0,y:0})
-  const still=!!useReducedMotion()
-  const visible=useInView(section)
-  const [desktop,setDesktop]=useState<HTMLElement|null>(null)
-  const [pads,setPads]=useState<number[]>([])
-  const {scrollYProgress}=useScroll({target:timeline,offset:['start 82%','end 58%']})
-  const progress=useSpring(scrollYProgress,{stiffness:135,damping:26,restDelta:.0005})
-  const reveal=useTransform(progress,p=>'inset(0 0 '+(100-Math.min(1,Math.max(0,p))*100)+'% 0)')
-  const tip=useTransform(progress,[0,1],['0%','100%'])
-  const tipOpacity=useTransform(progress,[0,.02,.96,1],[0,1,1,0])
-  const {scrollYProgress:travel}=useScroll({target:section,offset:['start end','end start']})
-  const portraitY=useTransform(travel,[0,1],[16,-12])
-  useEffect(()=>{
-    const media=matchMedia('(min-width:941px)')
-    const sync=()=>setDesktop(media.matches?document.getElementById('journeyLayer'):null)
-    sync()
-    media.addEventListener('change',sync)
-    return ()=>media.removeEventListener('change',sync)
-  },[])
-  useEffect(()=>{
-    const list=timeline.current!
-    const cards=Array.from(list.querySelectorAll<HTMLElement>('.milestone'))
-    const update=()=>setPads(cards.map(card=>card.offsetTop+32))
-    const observer=new ResizeObserver(update)
-    cards.forEach(card=>observer.observe(card))
-    update()
-    return ()=>observer.disconnect()
-  },[])
-
-  const trace=<svg width="65" height="100%" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <path d={'M10 0 V'+(pads.at(-1)??0)} />
-    {pads.map((y,i)=><g key={i}>
-      <path d={'M10 '+y+' h6 l12 12 h31'}/>
-      <circle cx="10" cy={y} r="6" fill="#100d19"/>
-      <circle cx="10" cy={y} r="2.6" fill="currentColor" stroke="none"/>
-      <rect x="53" y={y+9} width="6" height="6" fill="currentColor" stroke="none"/>
-    </g>)}
-  </svg>
-  const artifact=visible?<JourneyArtifact3D {...{progress,cursor,still}}/>:null
-  return <section id="journey" ref={section} onPointerMove={e=>{
-    cursor.current={x:e.clientX/innerWidth*2-1,y:e.clientY/innerHeight*2-1}
-  }}>
-    <div className="journeyCopy">
-      <small>05　 /　 EXPERIENCE & EDUCATION</small>
-      <h2>From circuits <em>to software.</em></h2>
-      <p>I’m a final-year computer science student at Kuppam Engineering College. My electronics background taught me to trace a problem through a system, one connection at a time.</p>
-      <div className="pcb">
-        <div className="circuitRail" style={{height:pads.length?pads[pads.length-1]+16:0}} aria-hidden="true">
-          {trace}
-          <motion.div className="poweredTrace" style={{clipPath:still?'none':reveal}}>{trace}</motion.div>
-          {!still&&<motion.span style={{top:tip,opacity:tipOpacity}}/>}
-        </div>
-        <ol ref={timeline}>
-          {career.map(([date],i)=><Milestone key={date} index={i}/>)}
-        </ol>
-      </div>
-      <button className="trace" onClick={()=>window.print()}>Print experience ↗</button>
+ const [study,setStudy]=useState(false)
+ return <section id="journey" aria-label="Experience and education">
+  <div className="j-intro">
+   <small>03　/　CAREER</small>
+   <h2>{study?'Education':'Experience'}<em>.</em></h2>
+   <div className="career-switch" role="group" aria-label="Career history">
+    {['Work experience','Education'].map((name,i)=>
+     <button key={name} aria-pressed={study===!!i} onClick={()=>setStudy(!!i)}>{name}</button>)}
+   </div>
+  </div>
+  <div className="j-copy" aria-live="polite">
+   {(study?[1,3]:[0,2]).map(index=>{
+    const [dates,title,place,body]=career[index]
+    return <article key={index}>
+     <time>{dates}</time>
+     <h3>{title}</h3>
+     <strong>{place}</strong>
+     <p>{body}</p>
+    </article>
+   })}
+  </div>
+  <div className="j-set" aria-hidden="true" onPointerMove={e=>{
+   if(e.pointerType!=='mouse')return
+   const el=e.currentTarget,r=el.getBoundingClientRect()
+   el.style.setProperty('--lean',((e.clientX-r.left)/r.width-.5)*25+'deg')
+   el.style.setProperty('--pitch',((e.clientY-r.top)/r.height-.5)*-16+'deg')
+  }} onPointerLeave={e=>e.currentTarget.removeAttribute('style')}>
+   <div className="lanyard">
+    <div className="pass" key={String(study)}>
+     <div className="clasp"/>
+     <div className="pass-head">RK<span>✳</span></div>
+     <div className="pass-photo"><img loading="lazy" src="./reference.webp" alt=""/></div>
+     <div className="pass-name">Roop Kumar</div>
+     <div className="pass-role">{study?'Computer Science · B.Tech':'Full Stack Developer Intern'}</div>
+     <div className="pass-foot"><i/>{study?'2024 — 27':'2026 — NOW'}</div>
     </div>
-    {desktop?createPortal(artifact,desktop):<div className="journeyMobile" aria-hidden="true">
-      <div>{artifact}</div>
-      <motion.img src={(window as any).localPoses?.stand||'./stand.png'} alt="" style={{y:still?0:portraitY}}/>
-    </div>}
-  </section>
+   </div>
+  </div>
+ </section>
 }
