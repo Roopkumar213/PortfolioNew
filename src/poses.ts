@@ -6,7 +6,7 @@ import * as T from 'three'
 const seated={x:736,y:16,path:'M44 925 L44 758 Q36 717 54 704 Q14 692 35 636 Q35 618 44 606 Q40 585 55 576 Q50 543 74 543 L89 518 Q79 490 104 488 L132 435 Q135 413 187 373 L205 356 Q236 342 253 345 Q275 321 319 322 L350 294 Q328 262 325 205 Q285 172 307 113 Q293 72 337 37 Q361 7 462 27 Q505 26 524 83 L545 101 L545 122 Q558 149 538 191 L530 237 L513 282 L545 312 L594 326 L666 325 Q740 329 736 425 Q758 483 763 550 Q781 574 766 639 Q772 668 750 688 Q794 732 742 750 L731 925Z'}
 const coding={x:726,y:56,path:'M-140 890 L-140 551 L92 569 Q87 568 85 558 L24 351 Q23 344 29 344 L164 346 Q174 346 177 358 L228 530 L232 530 Q237 507 248 504 L276 487 Q297 483 341 487 Q356 464 389 451 Q399 436 427 420 L445 392 L458 381 L472 357 L500 338 Q510 320 569 309 L542 274 Q530 254 529 216 L518 196 L514 153 Q481 114 508 83 Q555 31 611 24 Q667 20 697 75 Q743 111 719 172 L714 197 L721 236 L724 251 L763 251 L786 287 Q836 302 882 341 Q912 366 907 429 Q918 460 901 498 L906 546 L898 602 L902 672 L917 704 L883 891Z'}
 const wave={x:76,y:21,path:'M241 920 L228 496 Q188 534 136 542 Q67 559 48 538 L28 484 Q24 455 49 430 L82 355 L92 316 Q94 282 110 254 L119 218 L127 203 Q137 193 141 205 L130 253 L137 252 L165 193 Q176 177 182 193 L158 252 L162 252 L193 186 Q204 177 208 191 L177 259 L182 261 L220 210 Q234 200 232 217 L191 283 L188 308 L215 286 Q237 275 237 290 L223 300 L193 334 L163 351 L149 355 L136 414 Q145 392 161 391 Q164 373 177 373 L204 342 L232 324 Q249 301 297 302 L329 269 Q290 236 287 174 Q247 148 271 101 Q246 65 302 34 Q342 7 411 32 Q461 47 464 94 L476 129 L466 151 L460 196 L450 217 L454 236 Q475 233 488 258 L501 269 Q602 289 635 324 Q679 384 691 467 L706 526 Q722 549 710 564 Q721 583 712 605 Q721 634 678 659 Q649 762 595 857 L587 920Z'}
-const poses=[
+const sourcePoses=[
  {name:'stand',x:490,y:155,unit:254,zoom:1,side:.792},
  {name:'profile',x:1160,y:201,unit:318,zoom:1.03,side:.807,mask:seated},
  {name:'gesture',x:574,y:166,unit:266,zoom:.82,side:.832},
@@ -16,8 +16,11 @@ const poses=[
  {name:'contact',x:437,y:182,unit:265,zoom:1.00,side:.797,mask:wave}
 ]
 
-const bounds=[[265,761],[768,1530],[85,850],[690,1668],[85,850],[250,776],[103,820]]
+const order=[0,3,5,2,1,6]
+const poses=order.map(i=>sourcePoses[i])
+const sourceBounds=[[265,761],[768,1530],[85,850],[690,1668],[85,850],[250,776],[103,820]]
 
+const bounds=order.map(i=>sourceBounds[i])
 function portraitSheet(p:typeof poses[number],img:HTMLImageElement){
  const w=img.naturalWidth,h=img.naturalHeight
  const sheet=document.createElement('canvas')
@@ -45,7 +48,8 @@ function portraitSheet(p:typeof poses[number],img:HTMLImageElement){
  return sheet
 }
 
-export const studioPortrait=(img:HTMLImageElement)=>portraitSheet(poses[3],img)
+export const studioPortrait=(img:HTMLImageElement)=>portraitSheet(poses[1],img)
+export const seatedPortrait=(img:HTMLImageElement)=>portraitSheet(poses[4],img)
 
 function surface(p:typeof poses[number],img:HTMLImageElement){
  const sheet=portraitSheet(p,img)
@@ -97,11 +101,6 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
  camera.position.z=2100
  const sections=Array.from(document.querySelectorAll<HTMLElement>('main section'))
  // Match the inline portrait coordinates to the shared camera's eye anchor.
- const overlays=[
-   {node:document.querySelector<HTMLElement>(".labPalm"),index:4,width:1024,offset:0},
-   {node:document.querySelector<HTMLElement>('.kitPortrait'),index:2,width:1024,offset:0},
-   {node:document.querySelector<HTMLElement>('.studioColumn'),index:3,width:1086,offset:586}
- ]
  let journeyShift=0
  const stacked=matchMedia('(max-width:940px)')
  const models=new Map<string,ReturnType<typeof surface>>()
@@ -140,14 +139,14 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
  function track(){
    scroll=window.scrollY
    const line=innerHeight*(small?.47:.54)
-   const journey=sections[5].getBoundingClientRect()
+   const journey=sections[2].getBoundingClientRect()
    journeyShift=still||stacked.matches?0:32*(.5-limit((innerHeight-journey.top)/(innerHeight+journey.height)))
    desired=0
    for(let i=1;i<sections.length;i++){
      const t=limit((line-sections[i].getBoundingClientRect().top)/(.58*innerHeight)+.5)
      desired+=t*t*(3-2*t)
    }
-   if(scroll+innerHeight>=document.documentElement.scrollHeight-3)desired=6
+   if(scroll+innerHeight>=document.documentElement.scrollHeight-3)desired=poses.length-1
    target=Math.round(desired)
    goal=scroll/innerHeight
    queue()
@@ -173,24 +172,24 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    }
    age+=dt
    const p=poses[active],mesh=models.get(p.name)
-   const lo=Math.min(5,Math.floor(phase)),fraction=phase-lo
+   const lo=Math.min(poses.length-2,Math.floor(phase)),fraction=phase-lo
    const interpolate=(key:"zoom"|"side")=>T.MathUtils.lerp(poses[lo][key],poses[lo+1][key],fraction)
    const cut=Math.sin(Math.PI*turn)**4
    const angle=dir*cut*(turn<.5?1:-1)
    const intro=1-limit(phase*2.25)
    const drift=still?0:Math.sin(phase*Math.PI)*.65+.35*Math.sin(cursor*3.65)
    const travel=still?0:Math.min(1,scroll/innerHeight)
-   const start=Math.min(h*1.46,innerWidth*(small?1.34:1.18))
-   const homeX=innerWidth*(small?.702:.787)-start*22/1536
+   const start=small ? Math.min(h*1.46,innerWidth*1.34) : Math.min(h*1.32,innerWidth*1.12)
+   const homeX=innerWidth*(small?.702:.795)-start*22/1536
    let eyeX=homeX*intro+(1-intro)*(innerWidth*(small?.754:interpolate("side"))+drift*innerWidth*.021)
-   const journeyWeight=limit(1-Math.abs(phase-5)*1.6)
+   const journeyWeight=limit(1-Math.abs(phase-2)*1.6)
    stage.style.setProperty('--journey',String(journeyWeight))
-   const eyeY=journeyShift*journeyWeight+(h*(small?.153:.136)+start*155/1536)*intro+(1-intro)*(h*(small?.176:.32)+h*drift*.032+(small?0:h*.077*Math.max(0,1-Math.abs(phase-3))))
+   const eyeY=journeyShift*journeyWeight+(h*(small?.153:.155)+start*155/1536)*intro+(1-intro)*(h*(small?.176:.32)+h*drift*.032+(small?0:h*.077*Math.max(0,1-Math.abs(phase-1))))
    let scale=start*254/1536*intro+(1-intro)*Math.min(h*(small?.153:.28),innerWidth*(small?.29:.174))*interpolate("zoom")*(1+drift*.085)
    // Fit the extended hand, laptop and shoulders, even during pointer drift.
    if(active!==0){
      const [left,right]=bounds[active]
-     const safeLeft=innerWidth*(small?.25:active===2||active===3||active===4?.658:.609)
+     const safeLeft=innerWidth*(small?.25:active===1||active===3?.658:.609)
      const safeRight=innerWidth*.976
      scale=Math.min(scale,(safeRight-safeLeft)*p.unit/(right-left))
      eyeX=T.MathUtils.clamp(eyeX,safeLeft+scale*(p.x-left)/p.unit,safeRight-scale*(right-p.x)/p.unit)
@@ -198,6 +197,7 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    const x=eyeX-innerWidth+w/2,y=h/2-eyeY
    const radius=Math.min(w*.391,h*(small?.27:.345))*(1+travel*.09)
    orbit.position.set(x,y-radius*.38,-210)
+   orbit.children.forEach((line, j) => { ((line as T.Line).material as T.LineBasicMaterial).opacity=(j===0?.22:.42)*(1-.43*intro) })
    glints.position.copy(orbit.position)
    glints.scale.setScalar(radius)
    orbit.scale.setScalar(radius)
@@ -206,20 +206,8 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    const show=mesh&&!renderer.getContext().isContextLost()?limit(phase*6):0
    // On phones the portrait scrolls with its section. Fade out only the
    // shared foreground, leaving the continuous lighting and backdrop intact.
-   const inline=stacked.matches ? limit(Math.min(phase-1,6-phase)*2) : 0
+   const inline=stacked.matches ? limit(Math.min(phase,poses.length-2-phase)*2) : 0
    canvas.style.opacity=String(1-inline)
-   for(const {node,index,width,offset} of overlays){
-     if(!node||stacked.matches)continue
-     const strength=active===index ? show*limit(1-Math.abs(phase-index)*2)*(1-cut) : 0
-     node.style.setProperty('--strength',String(strength))
-     if(!strength){
-       node.style.removeProperty('--anchor')
-       continue
-     }
-     const pixel=scale/p.unit
-     const left=eyeX-(p.x-offset)*pixel,top=eyeY-p.y*pixel
-     node.style.setProperty('--anchor','translate3d('+left+'px,'+top+'px,0) scale('+pixel*width/520+')')
-   }
    stage.style.setProperty('--intro',String(1-show))
    stage.style.setProperty('--travel',String(limit(phase*1.55)))
    stage.style.setProperty('--glow-x',eyeX+'px')
@@ -227,8 +215,10 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
    stage.style.setProperty('--tone',String(Math.sin(phase*1.45)*16))
    models.forEach(m=>m.visible=false)
    if(mesh){
-     mesh.visible=show>0
-     mesh.material.opacity=show*(1-cut*.2)
+     mesh.visible=show>0 && (active===0 || active===5)
+     // Crossfade the fixed portraits against the inline project and skills art.
+     const portrait=active===0?limit(1-phase*2):limit((phase-4.42)/.58)
+     mesh.material.opacity=show*portrait*(1-cut*.85)
      if(mesh.userData.bend&&!still){
        const swing=Math.sin(6.4*age)*Math.max(0,1-age/2.7)
        mesh.userData.bend.value=p.name==='contact'?swing*.21+drift*.085:
@@ -255,7 +245,7 @@ export function mountPoses(canvas:HTMLCanvasElement,stage:HTMLElement,still:bool
      const mesh=surface(pose,img)
      models.set(pose.name,mesh);scene.add(mesh);queue()
    }
-   img.src=(window as any).localPoses?.[pose.name]||'./'+pose.name+'.png'
+   img.fetchPriority='low';img.src=(window as any).localPoses?.[pose.name]||'./'+pose.name+(['stand','gesture'].includes(pose.name)?'.webp':'.png')
  }
  function lost(){ stage.style.setProperty('--intro','1');canvas.style.visibility='hidden' }
  function restored(){canvas.style.visibility='';queue()}

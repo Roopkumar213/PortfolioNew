@@ -1,146 +1,143 @@
-import React,{useEffect,useRef,useState} from 'react'
-import {AnimatePresence,motion,useReducedMotion,useSpring} from 'framer-motion'
+import React,{useLayoutEffect,useEffect,useRef,useState,lazy,Suspense} from 'react'
+import {useInView} from 'framer-motion'
+import {studioPortrait} from './poses'
 import {work,github} from './content'
-import LaptopHologram3D from './LaptopHologram3D'
-import dukaan from './projects/dukaan.png?inline'
-import kec from './projects/kec.png?inline'
-import nano from './projects/nano.png?inline'
-import armek from './armek.svg?inline'
+import {systems} from './workspaceData'
 
-const systems=[
-  {image:dukaan,url:'https://dukaansaathi-app-ld6m.netlify.app/',color:'#64efbd',
-   tech:['Spring Boot','WebSocket','Spring AI','MySQL'],
-   takeaway:'Confirm voice orders before writing to the ledger.',
-   api:['GET /api/payments','POST /api/payments/webhook/upi'],
-   design:'MySQL records the confirmed sale in a transaction. Duplicate payment events are ignored.',
-   metrics:[['Pricing','Server'],['Confirm','Required'],['Events','Deduplicated']]},
-  {image:kec,url:'https://kecbusconnect.netlify.app/',color:'#54d8ff',
-   tech:['Java 21','WebSocket','STOMP','MongoDB'],
-   takeaway:'One channel per bus replaces repeated location requests.',
-   api:['POST /api/buses/{busId}/location','GET /api/buses/{busId}/location'],
-   design:'MongoDB stores bus data. STOMP sends updates only to subscribers on the matching bus channel.',
-   metrics:[['Channel','Per bus'],['GPS age','30 / 180 s'],['Stop radius','250 m']]},
-  {image:armek,url:'https://armek-financial-services.netlify.app/',color:'#ff6487',
-   tech:['Python','FastAPI','Generative AI'],
-   takeaway:'Check eligibility before requesting a bureau report.',
-   api:['POST /chat','GET /session/{session_id}'],
-   design:'A coordinator saves session state across workers and stops downstream checks after an early rejection.',
-   metrics:[['Run','Simulation'],['Applicants','1,000'],['Checks','47% fewer']]},
-  {image:nano,url:'https://nanourl-wmko.onrender.com/',color:'#bc95ff',
-   tech:['Java','Spring Security','MySQL','Docker'],
-   takeaway:'Write analytics asynchronously to keep redirects fast.',
-   api:['POST /api/v1/urls','GET /api/v1/urls/{id}'],
-   design:'MySQL stores the alias mapping. A separate executor records visits, so counts can lag behind redirects.',
-   metrics:[['ID test','10,000'],['Threads','20'],['Collisions','0 observed']]}
-]
-const viewport={once:true,amount:.2}
-
-function Blueprint({index}){
-  const {api,design}=systems[index],item=work[index]
-  const [step,setStep]=useState(0),[playing,play]=useState(false)
-  useEffect(()=>{
-    if(!playing)return
-    const timer=setTimeout(()=>step===item.flow.length-1?play(false):setStep(step+1),2300)
-    return ()=>clearTimeout(timer)
-  },[step,playing,item])
-  return <div className="blueprint">
-    <div className="requestPath">{item.flow.map((node,n)=>
-      <button key={node} aria-pressed={step===n} onClick={()=>{play(false);setStep(n)}}>{node}</button>)}</div>
-    <div className="traceLine">
-      <button onClick={()=>{if(step===item.flow.length-1)setStep(0);play(!playing)}}>{playing?'Ⅱ Pause':'▶ Trace request'}</button>
-      <span aria-live="polite">{item.notes[step]}</span>
-    </div>
-    <div className="designNotes">
-      <div><b>API endpoints</b>{api.map(route=><code key={route}>{route}</code>)}</div>
-      <div><b>State & concurrency</b>{design}</div>
-    </div>
-  </div>
-}
+const workspace=()=>import('./ProjectWorkspace')
+const Workspace=lazy(workspace)
+const camera=()=>import('./StudioCamera')
+type Stage='studio'|'list'|'enter'|'exit'|'workspace'
 
 export default function Exhibition(){
-  const [index,pick]=useState(0),[direction,aim]=useState(1),[hood,toggle]=useState(false)
-  const item=work[index],system=systems[index]
-  const still=useReducedMotion()
-  const rotateX=useSpring(0),rotateY=useSpring(0)
-  const section=useRef<HTMLElement>(null),drag=useRef([0,0])
-  function change(delta:number){
-    aim(Math.sign(delta))
-    pick(n=>(n+delta+work.length)%work.length)
+ const section=useRef<HTMLElement>(null),photo=useRef<HTMLCanvasElement>(null)
+ const modal=useRef<HTMLDialogElement>(null),screen=useRef<HTMLDivElement>(null)
+ const canvas=useRef<HTMLCanvasElement>(null),panel=useRef<HTMLDivElement>(null)
+ const [stage,setStage]=useState<Stage>('studio'),[index,pick]=useState(0)
+ const [fallback,setFallback]=useState(false)
+ const active=useInView(section,{margin:'300px',once:true})
+ const seen=useRef(false),instant=useRef(false)
+ const trigger=useRef<HTMLElement|null>(null)
+ const move=stage==='enter'||stage==='exit'
+ useEffect(()=>{
+  if(!active)return
+  const img=new Image()
+  img.onload=()=>{
+   const ctx=photo.current?.getContext('2d')
+   if(ctx)ctx.drawImage(studioPortrait(img),586,0,1086,941,0,0,1086,941)
   }
-  useEffect(()=>{
-    function key(e:KeyboardEvent){
-      if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
-      const el=e.target as HTMLElement
-      if(el.closest('input,textarea,select,[contenteditable],dialog')||!section.current)return
-      const r=section.current.getBoundingClientRect()
-      if(!section.current.contains(el)&&(r.top>innerHeight*.5||r.bottom<innerHeight*.5))return
-      e.preventDefault()
-      change(e.key==='ArrowLeft'?-1:1)
-    }
-    window.addEventListener('keydown',key)
-    return ()=>window.removeEventListener('keydown',key)
-  },[])
-  const enter=(delay:number)=>({viewport,initial:still?false:{opacity:0,y:22},whileInView:{opacity:1,y:0},transition:{delay,duration:.55}})
-  const slide=still?0:48
-  return <section id="work" ref={section} style={{'--signal':system.color} as React.CSSProperties}>
-    <motion.div className="systemsTitle" {...enter(0)}>
-      <small>03　 /　 SELECTED SYSTEMS</small>
-      <div className="workTitle"><h2>Selected <em>work.</em></h2>
-        <div className="pages">
-          <button aria-label="Previous project" onClick={()=>change(-1)}>←</button>
-          <span aria-live="polite">0{index+1} / 04</span>
-          <button aria-label="Next project" onClick={()=>change(1)}>→</button>
-        </div>
-      </div>
-    </motion.div>
-    <motion.div className="projectNav" {...enter(.08)}>
-      {work.map((w,i)=><button key={w.name} aria-pressed={index===i} onClick={()=>change(i-index)}>
-        {w.name}{i===index&&<motion.span layoutId="activeProjectUnderline" transition={still?{duration:0}:{type:'spring',stiffness:360,damping:32}}/>}
-      </button>)}
-    </motion.div>
-    <motion.div className="browserStage" {...enter(.16)}
-      onTouchStart={e=>{drag.current=[e.touches[0].clientX,e.touches[0].clientY]}}
-      onTouchEnd={e=>{
-        const t=e.changedTouches[0],dx=t.clientX-drag.current[0],dy=t.clientY-drag.current[1]
-        if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(dy))change(dx<0?1:-1)
-      }}>
-      <motion.div className="workBrowser" style={{rotateX,rotateY,transformPerspective:1150}}
-        onPointerMove={e=>{
-          if(still||e.pointerType==='touch')return
-          const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.x,y=e.clientY-r.y
-          e.currentTarget.style.setProperty('--spot',x+'px '+y+'px')
-          rotateX.set((.5-y/r.height)*4);rotateY.set((x/r.width-.5)*5)
-        }} onPointerLeave={()=>{rotateX.set(0);rotateY.set(0)}}>
-        <div className="browserBar">
-          <span title={system.url}>{new URL(system.url).hostname}</span>
-          <div role="group" aria-label="Project view">
-            <button aria-pressed={!hood} onClick={()=>toggle(false)}>UI Preview</button>
-            <button aria-pressed={hood} onClick={()=>toggle(true)}>Under the Hood</button>
-          </div>
-          <a href={system.url} target="_blank" rel="noopener noreferrer">Live site ↗</a>
-        </div>
-        <div className="workScreen">
-          <AnimatePresence initial={false} custom={direction} mode="popLayout">
-            <motion.div className="viewLayer" key={index+'-'+hood} custom={direction}
-              variants={{start:d=>({x:d*slide,opacity:0,filter:'blur(5px)'}),end:d=>({x:-d*slide,opacity:0,filter:'blur(5px)'})}}
-              initial="start" animate={{opacity:1,x:0,filter:'blur(0px)'}} exit="end"
-              transition={{duration:still?0:.32}}>
-              {hood?<Blueprint index={index}/>:<a href={system.url} target="_blank" rel="noopener noreferrer">
-                <img src={system.image} alt={item.name+' interface'}/></a>}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </motion.div>
-      <aside className="specCard bg-zinc-950/80 backdrop-blur-xl border border-white/10">
-        <motion.div key={index} initial={still?false:{opacity:0,y:7}} animate={{opacity:1,y:0}}>
-          <div>{system.tech.map(name=><span key={name}>{name}</span>)}</div>
-          {system.takeaway}
-        </motion.div>
-      </aside>
-      <a className="sourceLink" href={github+'/'+item.repo} target="_blank" rel="noopener noreferrer">Repository ↗</a>
-    </motion.div>
-    <div className="studioColumn">
-      <LaptopHologram3D color={system.color} metrics={system.metrics}/>
+  img.onerror=()=>setFallback(true)
+  img.src='./studio.png'
+  void camera().catch(()=>{})
+  void workspace().catch(()=>{})
+  return ()=>{img.onload=null;img.onerror=null}
+ },[active])
+ function open(list:boolean){
+  if(modal.current?.open)return
+  trigger.current=document.activeElement as HTMLElement
+  instant.current=list||matchMedia('(prefers-reduced-motion: reduce)').matches
+  history.pushState({...history.state,roopWorkspace:true},'',location.href)
+  modal.current!.showModal()
+  setStage(list?'list':instant.current?'workspace':'enter')
+ }
+ function close(){
+  if(stage==='exit'||stage==='studio')return
+  if(history.state?.roopWorkspace)history.back()
+  else setStage('studio')
+ }
+ useEffect(()=>{
+  function back(){
+   if(history.state?.roopWorkspace){modal.current?.showModal();setStage('workspace');return}
+   setStage(s=>s==='workspace'&&!instant.current?'exit':'studio')
+  }
+  addEventListener('popstate',back)
+  return ()=>removeEventListener('popstate',back)
+ },[])
+ useLayoutEffect(()=>{
+  if(stage==='studio'){
+   modal.current?.close();trigger.current?.focus({preventScroll:true})
+   section.current?.style.removeProperty('--fade')
+   section.current?.style.removeProperty('--focus')
+   return
+  }
+  modal.current?.querySelector<HTMLElement>(move?'.ws-skip':'[data-first]')?.focus({preventScroll:true})
+  if(!move){panel.current?.removeAttribute('style');screen.current?.removeAttribute('style');return}
+  const dlg=modal.current!,surface=canvas.current!,display=panel.current!,container=section.current!
+  const reverse=stage==='exit',mq=matchMedia('(prefers-reduced-motion: reduce)')
+  let disposed=false,id=0,model:ReturnType<typeof import('./StudioCamera').createCamera>|undefined
+  const finish=()=>{
+   if(disposed)return
+   seen.current=true
+   setStage(reverse?'studio':'workspace')
+  }
+  const fail=()=>{instant.current=true;finish()}
+  surface.addEventListener('webglcontextlost',fail)
+  mq.addEventListener('change',fail)
+  const timeout=setTimeout(fail,1800)
+  if(mq.matches)fail()
+  else camera().then(mod=>{
+   if(disposed)return
+   model=mod.createCamera(surface,display)
+   clearTimeout(timeout)
+   const start=performance.now(),duration=reverse?1500:innerWidth<760?1800:seen.current?1550:2650
+   const clamp=(n:number)=>Math.min(1,Math.max(0,n))
+   function draw(){
+    if(disposed)return
+    const elapsed=clamp((performance.now()-start)/duration)
+    const t=reverse?1-elapsed:elapsed
+    container.style.setProperty('--fade',String(1-clamp((t-.07)*5)))
+    container.style.setProperty('--focus',String(clamp(t*3)))
+    dlg.style.setProperty('--shade',String(clamp((t-.13)*7)))
+    screen.current!.style.opacity=String(clamp((t-.216)*10))
+    try{model!.frame(t)}catch{fail();return}
+    if(elapsed===1)finish()
+    else id=requestAnimationFrame(draw)
+   }
+   draw()
+  }).catch(fail)
+  return ()=>{
+   disposed=true;clearTimeout(timeout);cancelAnimationFrame(id);model?.dispose()
+   mq.removeEventListener('change',fail);surface.removeEventListener('webglcontextlost',fail)
+   dlg.style.removeProperty('--shade')
+  }
+ },[stage])
+ return <section id="work" ref={section}>
+  <div className="ws-copy">
+   <small>03 &nbsp; / &nbsp; SELECTED PROJECTS</small>
+   <h2>Built by me.<br/><em>Explore it yourself.</em></h2>
+   <p>Four projects. Four different engineering challenges. Explore the products and the systems behind them.</p>
+  </div>
+  <div className="ws-portrait">{fallback?<img alt="" src="./stand.webp"/>:<canvas ref={photo} width="1086" height="941" aria-hidden="true"/>}</div>
+  <div className="ws-actions">
+   <button onClick={()=>open(false)}>Explore Projects <span>↗</span></button>
+   <button onClick={()=>open(true)}>View project list</button>
+   <small>04 PROJECTS</small>
+  </div>
+  <dialog ref={modal} className={'ws-dialog ws-'+stage} aria-label="Project workspace" onCancel={e=>{e.preventDefault();close()}}>
+   {(move||stage==='workspace')&&<div className="ws-flight" ref={screen}>
+    {move&&<canvas ref={canvas}/>}
+    <div className="ws-panel" ref={panel} inert={move}>
+     <div className="ws-snapshot">
+      <Suspense fallback={<button onClick={close}>Back to Portfolio</button>}>
+       <Workspace {...{index,pick,close}}/>
+      </Suspense>
+     </div>
     </div>
-  </section>
+   </div>}
+   {move&&<>
+    <button data-first className="ws-skip" onClick={()=>{instant.current=true;setStage(stage==='exit'?'studio':'workspace')}}>Skip animation →</button>
+    {stage==='enter'&&<button className="ws-cancel" onClick={close}>Back to Portfolio ×</button>}
+   </>}
+   {stage==='list'&&<div className="ws-directory">
+    <button data-first onClick={close}>← Back to Portfolio</button>
+    <h2>Project list</h2>
+    {work.map((p,i)=><article key={p.repo}>
+     <button onClick={()=>{pick(i);setStage('workspace')}}>0{i+1}　{p.name} ↗</button>
+     <a href={systems[i].url} target="_blank" rel="noreferrer">Live website ↗</a>
+     <a href={github+'/'+p.repo} target="_blank" rel="noreferrer">GitHub ↗</a>
+    </article>)}
+   </div>}
+
+  </dialog>
+ </section>
 }

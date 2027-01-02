@@ -37,7 +37,7 @@ article strong,.trace,article a{font:14px/1.6 monospace;color:#ffc17e}
 .model canvas{cursor:pointer}
 .flow{justify-content:space-between;gap:12px;font-size:13px}
 .visual p{font-size:16px;min-height:3.2em}
-#lab,#stack{background:#112429}
+#stack{background:#112429}
 label{display:block;font-size:18px;margin:20px 0}
 input[type=range]{width:100%;display:block;margin:16px 0;accent-color:var(--accent)}
 b{float:right}

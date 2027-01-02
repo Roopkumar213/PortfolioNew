@@ -56,7 +56,6 @@ em{font:italic 1.04em/.95 Georgia,'Times New Roman',serif;letter-spacing:-.06em;
 .exhibit,.labgrid{padding:3.4vw;gap:4vw;perspective:1200px}
 .model{background:radial-gradient(ellipse,#91182a55,transparent 67%)}
 article strong,.trace,article a,.decision strong{color:#ff8189}
-#lab{background:radial-gradient(ellipse at 50% 60%,#20203c,transparent 68%)}
 .bar div{background:linear-gradient(90deg,#ba1539,#ff6366);height:7px;border-radius:8px}
 #journey .row{position:relative;padding-left:30px;transition:background .35s,padding .35s}
 #journey .row:hover{padding-left:44px;background:#ffffff08}

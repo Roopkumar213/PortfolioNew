@@ -1,0 +1,49 @@
+/* The fixed stage carries lighting across all six scenes. */
+main > section:is(#work,#journey,#stack){
+  background:transparent;
+}
+@media(min-width:941px){
+  #stack .ou-stage{
+    mask-image:linear-gradient(transparent,#000 10%,#000 84%,transparent);
+  }
+}
+
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    main > section{
+      view-timeline-name:--scene;
+      animation:scene-light linear both;
+      animation-timeline:--scene;
+      animation-range:entry 0% exit 100%;
+    }
+    main > section:has(:focus-visible),
+    main > section:has(dialog[open]){
+      animation-name:none;
+    }
+    main > section > :is(.pitch,.ws-copy,.ws-actions,.j-intro,.j-copy,.ou-heading,.ou-copy),
+    main > #contact > :not(.embers){
+      animation:scene-type linear both;
+      animation-timeline:--scene;
+    }
+    main > section > :is(.ws-portrait,.j-set,.ou-stage){
+      animation:scene-depth linear both;
+      animation-timeline:--scene;
+    }
+  }
+}
+
+@keyframes scene-light{
+  0%,100%{opacity:0}
+  14%,86%{opacity:.26}
+  28%,72%{opacity:1}
+}
+@keyframes scene-type{
+  0%{translate:0 -10svh}
+  32%,68%{translate:0 0}
+  100%{translate:0 10svh}
+}
+@keyframes scene-depth{
+  0%{translate:0 -17svh;scale:.92}
+  37%,63%{translate:0 0;scale:1}
+  100%{translate:0 17svh;scale:1.04}
+}
